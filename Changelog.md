@@ -3,6 +3,25 @@
 All notable changes to **ScratchJr Reborn**. The repo is developed on
 `master`; releases are tagged `vX.Y.Z` and built by CI.
 
+## [v1.5.5] — 2026-08-14
+
+**Stage visibility fix.** The responsive layout now reserves enough vertical
+space for the fixed-size stage canvas, preventing its lower edge from being
+covered by the block palette on shorter windows.
+
+## [v1.5.4] — 2026-08-14
+
+**Startup hotfix.** Prevented the responsive scripts resize from updating the
+scroll canvas before the project page exists, which could leave the editor
+stuck behind its loading backdrop.
+
+## [v1.5.3] — 2026-08-14
+
+**Responsive editor workspace.** The stage and scripts area now adapt to the
+available window height, giving the coding workspace usable space on smaller
+desktop displays. Script canvases, scroll containers, and navigation arrows
+resize together when the layout changes.
+
 ## [v1.5.1] — 2026-08-12
 
 **Fully strict, zero-`any` renderer.** `tsc --noEmit` is clean under
@@ -66,7 +85,10 @@ Full modernization (8 phases):
 for details): desktop mouse interaction, async IPC `event.returnValue`, save-on-close
 data loss, memory leaks, 5 SQL injection parameters, deprecated APIs, and more.
 
-[Unreleased]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/compare/v1.5.1...master
+[Unreleased]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/compare/v1.5.5...master
+[v1.5.5]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.5
+[v1.5.4]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.4
+[v1.5.3]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.3
 [v1.5.1]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.1
 [v1.5.0]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.0
 [v1.4.0]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.4.0

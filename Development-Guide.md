@@ -37,9 +37,19 @@ time** by `preprocessAndLoadCss()` (`src/app/src/utils/lib.ts`). Consequences:
   It is not a live `vh` unit.
 - `calc(100% - …)` percentages resolve **live** against the containing block —
   the pattern used to adapt panels to the dynamic layout.
-- The editor layout is dynamic: `UI.resize()` sets panel heights to
-  `clamp(0.57, 0.60) × docHeight` on wide windows (aspect > 1.45). Do not assume
-  the CSS `61.2vh` panels are their final size.
+- The editor layout is dynamic: on wide windows (aspect > 1.45), the top
+  section targets `0.57 × docHeight` while reserving space for the scripts
+  workspace. The stage area has a 434px minimum so its fixed 480×360 canvas,
+  positioned 74px from the top, is not covered by the block palette. The
+  scripts workspace targets `max(260px, 0.30 × docHeight)` when space allows.
+  Do not assume the CSS `61.2vh` panels are their final size.
+
+**Windows packaging:**
+
+```bash
+npm run make:zip          # portable win32/x64 ZIP on Windows
+node scripts/build-msi.js # MSI installer; requires WiX 3.x in out/wix3/
+```
 
 ## Editor layout & limits map
 
