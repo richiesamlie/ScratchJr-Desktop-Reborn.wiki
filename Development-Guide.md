@@ -28,6 +28,22 @@ node scripts/smoke.js   # boots the packaged app, expects [SCRATCHJR_READY]
 node -e "const a=require('@electron/asar');const p='out/ScratchJr-win32-x64/resources/app.asar';console.log(a.extractFile(p,'src\\\\app\\\\dist\\\\app.bundle.js').length)"
 ```
 
+## CLI flags
+
+| Flag | Example | Effect |
+|------|---------|--------|
+| `--lang=xx` | `./ScratchJr --lang=fr` | Override locale at launch. Parsed in `src/main/ipc-handlers.js`, exposed via `io_getLang` IPC channel, consumed in `Localization.includeLocales()`. |
+
+**Locale resolution order:**
+1. `--lang=xx` flag (highest priority)
+2. `localStorage['localization']` (user's previous selection)
+3. System locale via `navigator.language`
+4. Fallback to `defaultLocale` in `settings.json` (English)
+
+The flag is parsed from `process.argv` at module load time in the main process.
+The renderer reads it once during `Localization.includeLocales()` — an async IPC
+call that runs before locale strings are loaded.
+
 ## CSS preprocessing
 
 CSS files are JS template literals (e.g. `${css_vh(10)}`), evaluated at **load
@@ -37,19 +53,9 @@ time** by `preprocessAndLoadCss()` (`src/app/src/utils/lib.ts`). Consequences:
   It is not a live `vh` unit.
 - `calc(100% - …)` percentages resolve **live** against the containing block —
   the pattern used to adapt panels to the dynamic layout.
-- The editor layout is dynamic: on wide windows (aspect > 1.45), the top
-  section targets `0.57 × docHeight` while reserving space for the scripts
-  workspace. The stage area has a 434px minimum so its fixed 480×360 canvas,
-  positioned 74px from the top, is not covered by the block palette. The
-  scripts workspace targets `max(260px, 0.30 × docHeight)` when space allows.
-  Do not assume the CSS `61.2vh` panels are their final size.
-
-**Windows packaging:**
-
-```bash
-npm run make:zip          # portable win32/x64 ZIP on Windows
-node scripts/build-msi.js # MSI installer; requires WiX 3.x in out/wix3/
-```
+- The editor layout is dynamic: `UI.resize()` sets panel heights to
+  `clamp(0.57, 0.60) × docHeight` on wide windows (aspect > 1.45). Do not assume
+  the CSS `61.2vh` panels are their final size.
 
 ## Editor layout & limits map
 
