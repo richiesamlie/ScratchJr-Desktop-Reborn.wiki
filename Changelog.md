@@ -3,6 +3,28 @@
 All notable changes to **ScratchJr Reborn**. The repo is developed on
 `master`; releases are tagged `vX.Y.Z` and built by CI.
 
+## v1.6.2 — 2026-08-21
+
+**Save pipeline & database integrity fixes:**
+- **Table Initialization on Database Open**: Fixed `DatabaseManager.open()` to always ensure all tables (`PROJECTS`, `USERSHAPES`, `USERBKGS`, `PROJECTFILES`) are created via idempotent `initTables()` calls.
+- **Auto-Recovery Table Creation**: Fixed `freshDatabase()` so new recovery databases initialize tables without throwing.
+- **Statement Disambiguation**: Updated `db.stmt()` to return `last_insert_rowid()` for `INSERT` statements and rows modified (`changes()`) for `UPDATE`/`DELETE`.
+- **Navigation Safety Net**: Prevented phantom navigation in `Home.gotoEditor` when database project creation fails.
+- **Version Fallbacks**: Replaced hardcoded legacy `'1.0.0'` fallbacks in `createProject`/`saveProject` with `scratchJrVersion` (`desktop-v1.5.9`) to ensure lobby queries match.
+- **DevTools**: Disabled automatic DevTools popup on startup (`DEBUG_LOAD_DEVTOOLS = false`).
+
+## v1.6.1 — 2026-08-21
+
+- **Check for Updates Menu**: Native update check via `File` → `Check for Updates...` and auto-check on startup.
+- **MSI Installer Database Option**: Supported `REMOVE_DATABASE=1` parameter on uninstall.
+- **Architectural Hardening**: Debounced database persistence on statements and close handshake flush.
+
+## v1.6.0 — 2026-08-21
+
+- **Database Corruption Recovery**: Automatic `.bak` backups and integrity check recovery.
+- **Atomic Writes**: Writes to temporary file before atomic rename.
+- **Save Safety Net**: Reset saving flag on all async paths to prevent locked saves.
+
 ## v1.5.6 — 2026-08-19
 
 **`--lang` CLI flag** for setting locale at launch — ideal for school fleet deployments:
