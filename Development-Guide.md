@@ -5,8 +5,11 @@ the editor layout/limits map, the project file format, testing, and releasing.
 
 ## Build pipeline — read this first
 
-The renderer is bundled into **one file**: `src/app/dist/app.bundle.js` (esbuild,
-entry `src/app/renderer-entry.js`). Every HTML page loads **only** that bundle.
+The renderer is bundled by esbuild with **per-page code splitting**:
+`src/app/dist/app.bundle.js` is the small shared entry each HTML page loads;
+page chunks (`editor-*.js`, `home-*.js`, …) and shared chunks are pulled in via
+dynamic imports from `src/app/appEntry.js`. The lobby/start screen never parses
+the block engine or paint editor.
 
 - **The bundle is gitignored** — it is generated, never committed. A fresh
   checkout has no bundle, so `npm start` shows a blank app until you run
@@ -20,10 +23,22 @@ entry `src/app/renderer-entry.js`). Every HTML page loads **only** that bundle.
 - Recommended follow-up: run `build:renderer` from `postinstall` so fresh clones
   work out of the box.
 
+### Verification harnesses
+
+```bash
+npm run smoke      # CDP boot: start -> lobby -> editor -> help -> media round-trip
+npm run interact   # real pointer drags: sprite move, palette->script docking,
+                   # undo replay, .sjr round-trip, stage PNG compositor
+```
+
+Both boot the REAL app over the Chrome DevTools Protocol and fail on any
+renderer exception. Run them after any renderer change; they are the nets that
+make refactors safe.
+
 **Verifying a packaged build:**
 
 ```bash
-node scripts/smoke.js   # boots the packaged app, expects [SCRATCHJR_READY]
+node scripts/smoke-packaged.js out/ScratchJr-win32-x64   # boots the packaged app, expects [SCRATCHJR_READY]
 # or check the bundle made it into the asar:
 node -e "const a=require('@electron/asar');const p='out/ScratchJr-win32-x64/resources/app.asar';console.log(a.extractFile(p,'src\\\\app\\\\dist\\\\app.bundle.js').length)"
 ```
@@ -145,8 +160,7 @@ git tag vX.Y.Z && git push origin vX.Y.Z  # CI builds all 6 targets + MSI + rele
   `ScratchJr.onHold` — a closed picker can no longer re-add characters via
   stale handlers or re-entrant adds (this was the "flood of characters on
   click" bug).
-- CI does not boot-verify packaged artifacts (`scripts/smoke.js` is local-only).
-  A smoke step in the workflow would catch packaging regressions like the
-  missing-bundle one.
+- CI boot-verifies packaged artifacts via `scripts/smoke-packaged.js` on
+  Windows and Linux (x64) as a release-workflow step.
 - `MediaLib.keys` is populated asynchronously at runtime — tests must not depend
   on it (use the `Page`-with-data construction above).

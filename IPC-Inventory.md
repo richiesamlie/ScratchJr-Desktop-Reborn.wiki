@@ -1,75 +1,116 @@
 # IPC Channel Inventory
 
-Complete map of IPC between the main process (`src/main/ipc-handlers.js`) and
+Complete map of IPC between the main process (`src/main/ipc-handlers.ts`) and
 the renderer. The renderer never touches `ipcRenderer` directly — it goes
-through the preload bridge exposed as `window.scratchjr` (`src/preload.js`,
-adapter in `src/electronClient.js`).
+through the preload bridge exposed as `window.scratchjr` (`src/preload.ts`,
+typed by `IpcBridge` in `src/types/globals.d.ts`, adapted for legacy code in
+`src/electronClient.js`).
 
-## Transport model (current)
+## Transport model
 
-- **17 request/response channels** — `ipcRenderer.invoke` / `ipcMain.handle` (async, Promise-based)
-- **2 push channels** — `ipcRenderer.send` / `ipcMain.on` (fire-and-forget)
-- **0 `sendSync`** — the old synchronous transport is fully removed
-- Renderer access is restricted to the named bridge methods; no raw `ipcRenderer` is exposed
+- **20 request/response channels** — `ipcRenderer.invoke` / `ipcMain.handle` (async, Promise-based)
+- **2 push channels** (renderer → main) — `ipcRenderer.send` / `ipcMain.on`
+- **5 push events** (main → renderer) — `webContents.send` / bridge callbacks
+- **0 `sendSync`** — the old synchronous transport was fully removed
+- No raw `ipcRenderer` is exposed; only the named bridge methods cross the context bridge.
 
-## Main → Renderer (push)
+## Database access: intents, not SQL
 
-| Channel | Direction | Payload | Notes |
-|---------|-----------|---------|-------|
-| `app-close` | main → renderer (`ipcMain.on` in preload) | none | Tells renderer to flush data before exit; renderer replies `app-closed-acked` |
-| `databaseRestored` | main → renderer | none | DB restored from backup; renderer reloads `index.html?back=yes` |
-| `keyboard-shortcut` | main → renderer | `string` (save/undo/new/redo) | Registered on `did-finish-load` |
+`database_stmt` and `database_query` accept **structured intents**, not SQL
+strings. The renderer sends `{ op, table, row?/where?/items?/order?/id? }`;
+`src/lib/db-intents.ts` validates against allowlisted tables/columns and
+composes parameterized SQL. Failure codes are distinct:
 
-## Renderer → Main (request/response, async invoke)
+| Code | Meaning |
+|------|---------|
+| `-1` | Database not open |
+| `-2` | Intent rejected (validation) |
+| `-3` | SQL execution error |
 
-### Settings & Resources
+The renderer logs the reason on every failure; success returns the INSERT
+rowid or the changed-row count, exactly like the legacy contract.
 
-| Channel | Args | Return | Bridge method |
-|---------|------|--------|---------------|
-| `io_getsettings` | `null` | `string` (csv: documentsPath,debug,soundPerm,cameraPerm) | `scratchjr.io_getsettings()` |
-| `io_gettextresource` | `filename: string` | `string \| null` (file contents) | `scratchjr.io_gettextresource(filename)` |
-| `io_getIsDebug` | unused | `boolean` | `scratchjr.io_getIsDebug()` |
+## Main → Renderer (push events)
 
-### File I/O
+| Channel | Payload | Purpose |
+|---------|---------|---------|
+| `app-close` | none | Close handshake start; renderer saves then replies via `app-closed-acked` |
+| `databaseRestored` | none | DB restored from backup/`.restore`; lobby reloads |
+| `keyboard-shortcut` | `'save' \| 'undo' \| 'redo' \| 'new'` | Global shortcut relay |
+| `export-stage-request` | none | Menu asked for a stage PNG; renderer composes 960×720 and calls `save-stage-png` |
+| `export-project-request` | none | Menu asked for a `.sjr` export; renderer zips the open project and calls `save-sjr-file` |
 
-| Channel | Args | Return | Bridge method |
-|---------|------|--------|---------------|
-| `io_setfile` | `{name, contents}` | `boolean` | `scratchjr.io_setfile(name, btoa_str)` |
-| `io_getfile` | `filename: string` | `string \| null` (base64) | `scratchjr.io_getfile(str)` |
-| `io_remove` | `filename: string` | `boolean` | `scratchjr.io_remove(str)` |
-| `io_cleanassets` | `fileType: string` | `true` | `scratchjr.io_cleanassets(str)` |
-| `io_getmd5` | `data: string` | `string \| null` (hex md5) | `scratchjr.io_getmd5(str)` |
+## Renderer → Main (fire-and-forget send)
 
-### Media I/O
+| Channel | Payload | Purpose |
+|---------|---------|---------|
+| `debugWriteLog` | any | Renderer-side log forwarding |
+| `app-closed-acked` | none | Final ack: flush + save + close + exit |
 
-| Channel | Args | Return | Bridge method |
-|---------|------|--------|---------------|
-| `io_getmedia` | `filename: string` | `string \| null` (base64) | `scratchjr.io_getmedia(file)` |
-| `io_getmediadata` | `key, offset, length` | `string \| null` (substring) | `scratchjr.io_getmediadata(key, offset, length)` |
-| `io_getmediadone` | `key: string` | `true` | `scratchjr.io_getmediadone(key)` |
-| `io_getmedialen` | `file, key` | `number` | `scratchjr.io_getmedialen(file, key)` |
-| `io_setmedia` | `base64ContentStr, ext` | `string \| null` (filename) | `scratchjr.io_setmedia(str, ext)` |
-| `io_setmedianame` | `encodedData, key, ext` | `string \| null` (filename) | `scratchjr.io_setmedianame(str, name, ext)` |
-| `io_getAudioData` | `audioName: string` | `string \| null` (data URI) | `scratchjr.io_getAudioData(name)` |
+## Renderer → Main (invoke/handle)
 
 ### Database
 
-| Channel | Args | Return | Bridge method |
-|---------|------|--------|---------------|
-| `database_stmt` | `{stmt, values}` | `any` (stmt result) | `scratchjr.database_stmt(json)` |
-| `database_query` | `{stmt, values}` | `string` (JSON array) | `scratchjr.database_query(json)` |
+| Channel | Args | Return |
+|---------|------|--------|
+| `database_stmt` | intent JSON string | rowid (INSERT) / changes (UPDATE, DELETE); negative = failure code |
+| `database_query` | intent JSON string | JSON rows array string; `'[]'` when unavailable |
 
-## Push (renderer → main)
+### Settings & Resources
 
-| Channel | Args | Notes |
-|---------|------|-------|
-| `debugWriteLog` | `args: any` | `scratchjr.debugWriteLog(args)` |
-| `app-closed-acked` | none | `scratchjr.sendAppClosedAcked()` — renderer ack after `app-close`; main saves DB and exits |
+| Channel | Args | Return |
+|---------|------|--------|
+| `io_getsettings` | — | CSV: documentsPath, debug, soundPerm, cameraPerm |
+| `io_gettextresource` | filename | file contents or null |
+| `io_getIsDebug` | — | boolean |
+| `io_getLang` | — | string from `--lang=xx` or null |
 
-## Adding a new channel
+### File I/O (project-scoped)
 
-1. `src/main/ipc-handlers.js` — add `ipcMain.handle('name', ...)` (or `ipcMain.on` for push)
-2. `src/preload.js` — expose a named bridge method
-3. `src/electronClient.js` — call `window.scratchjr.<method>` (do NOT use `ipcRenderer` in renderer code — it is sandboxed away)
-4. Add a vitest case in `tests/unit/preload-bridge.test.js` / `layout-bootstrap-ipc-contract.test.js`
-5. Update this inventory
+| Channel | Args | Return |
+|---------|------|--------|
+| `io_setfile` | `{name, contents(base64)}` | name or -1 |
+| `io_getfile` | name | base64 contents or null |
+| `io_remove` | name | true/false |
+| `io_cleanassets` | fileType ('png','svg','wav'→'webm') | true (deletes unreferenced assets) |
+| `io_getmd5` | data | md5 hex or null |
+
+### Media I/O
+
+Media bytes live as files under `Documents\ScratchJR\media` (legacy base64
+rows in `PROJECTFILES` are still readable). Chunked reads exist because
+legacy code slices large payloads over IPC.
+
+| Channel | Args | Return |
+|---------|------|--------|
+| `io_getmedia` | name | full base64 or null |
+| `io_getmedialen` | name, cacheKey | length (caches payload under key) |
+| `io_getmediadata` | key, offset, length | slice of cached base64 |
+| `io_getmediadone` | key | true (evicts cache entry) |
+| `io_setmedia` | base64, ext | `<md5>.<ext>` (content-addressed) |
+| `io_setmedianame` | base64, name, ext | `<name>.<ext>` |
+
+### Audio
+
+| Channel | Args | Return |
+|---------|------|--------|
+| `io_getAudioData` | name | `data:audio/(mp3\|wav);base64,...` or null |
+
+### Export features (v1.7.1)
+
+| Channel | Args | Return |
+|---------|------|--------|
+| `save-stage-png` | `{dataUrl, suggestedName}` | saved path or null (native save dialog) |
+| `save-sjr-file` | `{dataB64, suggestedName}` | saved path or null (native save dialog) |
+
+## How to add a channel
+
+1. **preload.ts** — add the method to the `contextBridge.exposeInMainWorld`
+   object (`ipcRenderer.invoke` for request/response, `.send`/`.on` otherwise).
+2. **globals.d.ts** — extend `IpcBridge` so both sides typecheck.
+3. **main side** — register `ipcMain.handle`/`on` in `ipc-handlers.ts`.
+   For anything reaching the database, build a `DbIntent` via
+   `src/lib/db-intents.ts` instead of passing SQL text.
+4. If it's a menu-driven flow: add the menu item in `main.ts`, push an event,
+   and handle it in the relevant entry file (see `entry/editor.ts` for the
+   export features).

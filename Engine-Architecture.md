@@ -3,10 +3,29 @@
 How the ScratchJr editor works under the hood — the module graph, the runtime
 execution model, and the UI coordination. Read this before touching editor logic.
 
+## The v1.7 seams (read this first)
+
+Two mechanisms now keep the engine decoupled and testable:
+
+- **EnginePorts** (`src/app/src/editor/engine/ports.ts`) — a typed interface
+  installed once at boot (`entry/editor.ts`). Engine modules call
+  `enginePorts().thumbsUpdatePages()`-style methods instead of importing UI
+  singletons; there are zero runtime imports of `../ui/*` or the ScratchJr
+  god object from engine/blocks.
+- **modelRegistry** (`src/app/src/editor/modelRegistry.ts`) — a kind-tagged
+  WeakMap replacing the old `div.owner` expando graph. Lookups:
+  `getModelRefAs<Sprite>(el, 'sprite')`, walkers via
+  `findUpModelRefEl(el)`. A read-only debug hook lives at
+  `window.__modelRefs` for tests/diagnostics.
+
+The module graph below is still accurate for responsibilities — just remember
+every arrow that used to cross into `ui/` now goes through the port seam.
+
 ## Module graph (high level)
 
 ```
-ScratchJr (static orchestrator: story state, autosave, focus, statics)
+ScratchJr (static orchestrator: story state, autosave, focus, statics;
+           engine reaches it only via EnginePorts state accessors)
   ├── Stage          — pages[], current page, sprite/page operations
   │     └── Page     — sprites list, backgrounds, current sprite, encode/decode
   │           └── Sprite — DOM div + image/svg asset, sounds, scripts (code)
