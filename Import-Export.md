@@ -57,7 +57,7 @@ Documents\ScratchJR\
 
 | Piece | Location |
 |-------|----------|
-| Export zip build | `IO.zipProject` (`src/app/src/iPad/IO.ts`) — jszip 3 `generateAsync` |
+| Export zip build | `IO.zipProject` (`src/app/src/platform/IO.ts`) — jszip 3 `generateAsync` |
 | Import merge | `IO.loadProjectFromSjr` — jszip 3 `loadAsync` + per-entry `async('binarystring')` |
 | Menu wiring | `src/main.ts` (items) → `export-project-request` / `export-stage-request` events → `entry/editor.ts` handlers |
 | Save dialogs | `save-sjr-file` / `save-stage-png` channels in `src/main/ipc-handlers.ts` |

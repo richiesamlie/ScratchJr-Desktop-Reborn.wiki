@@ -39,6 +39,9 @@ Key invariants:
 - Media assets live as **files** under `Documents\ScratchJR\media`; the
   database stores project rows only. Legacy base64 rows are migrated on first
   launch and still readable as fallback.
+- Legacy tablet/iOS wrappers are replaced by a modular `src/app/src/platform/`
+  layer (`PlatformBridge`, `IO`, `MediaLib`) with backward-compatible aliases,
+  eliminating dead mobile hooks.
 
 ## Quick Links
 - **[Latest Releases](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases)**
