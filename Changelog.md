@@ -3,6 +3,44 @@
 All notable changes to **ScratchJr Reborn**. The repo is developed on
 `master`; releases are tagged `vX.Y.Z` and built by CI.
 
+## [v1.9.0-android] - 2026-09-02
+
+**Native Kotlin Android port, hardware camera & microphone capture, transactional storage, touch navigation, and cross-platform `.sjr` import/export.**
+
+### Android Port Architecture & Features
+- **Native Android Shell (Option A)**:
+  - High-performance Kotlin shell utilizing `WebViewAssetLoader` with domain `https://appassets.androidplatform.net`, `@JavascriptInterface` bridge (`AndroidBridge`), and native SQLite with Write-Ahead Logging (WAL).
+  - Target Android 16 (API 36, mandatory Play target SDK) with `minSdk 24` (Android 7.0+).
+  - Strict CI hygiene guard preventing generated build artifacts from being committed under `android/app/src/main/assets/`.
+- **Smartphone & Tablet Responsive Scaling**:
+  - Dynamic frame scale for sub-740px screens with 1:1 touch coordinate normalization.
+- **Shared AV & Hardware Capture**:
+  - Unified web AV layer (`src/webav.js` and `src/webhost.js`) supporting microphone voice recording via MediaRecorder (Opus `.webm` / `.wav` data URIs) and paint-editor photo capture via `getUserMedia` and HTML5 canvas.
+  - Native runtime permissions handling for `CAMERA` and `RECORD_AUDIO` with graceful degradation when denied.
+- **Data Integrity & Storage Parity**:
+  - Full desktop SQLite intent protocol compatibility without sending raw SQL across bridge.
+  - Transactional project storage and `.bak` media rotation via atomic `Files.move(REPLACE_EXISTING)`.
+  - Process-death resilience (`onPause` immediate project flush) and lifecycle cleanup.
+  - Synchronized 50-entry LRU `MediaCache` with `onTrimMemory` memory pressure evacuation.
+- **Touch & Responsive Navigation**:
+  - Full touch input compatibility with `bindTap` shims preventing touch-delay and event blocking.
+  - Fullscreen immersive mode (`shortEdges` cutout handling, hidden system bars).
+  - Native back-button dispatch handling in `MainActivity`.
+- **Interoperability (.sjr Import & Export)**:
+  - System file intent handler (`android.intent.action.VIEW`) supporting `application/x-scratchjr-project` content URIs with transactional import into SQLite database.
+  - Native Android Share Sheet (`Intent.createChooser`) integration for project `.sjr` sharing and stage PNG export via `FileProvider`.
+
+## [v1.8.0] - 2026-08-31
+
+**Deep engineering audit remediations, WebRTC hardware permissions, hybrid Smartboard/pointer input resilience, and production MSI release pipeline.**
+
+### Features & Security Hardening
+- **WebRTC Hardware Permissions (Camera & Microphone)**:
+  - Whitelisted `'media'`, `'mediaKeySystem'`, `'microphone'`, `'camera'`, `'audioCapture'`, and `'videoCapture'` in main-process permission handlers (`window-lifecycle.ts`), eliminating silent hardware blocking during sound recording and character photo snapshots on Electron 43+ (Chromium 150).
+- **Hybrid Input & Smartboard Touch/Pointer Resilience**:
+  - Enhanced `Events.getTargetPoint` to defensively extract coordinates across `MouseEvent`, `TouchEvent` (active and changed touches), and `PointerEvent`, preventing `NaN` drag calculations and dropped blocks on classroom Smartboards, touchscreen laptops, and stylus pens.
+- **Data Integrity & Thumbnail Protection**:
+  - Atomic `.bak` database rotations, transaction-safe media migrations, and safe fallback handling.
 ## v1.7.3 — 2026-08-27
 
 **Platform naming normalization & cleanup.**
@@ -107,3 +145,4 @@ compatibility.
 - **Navigation Safety Net**: Prevented phantom navigation in `Home.gotoEditor` when database project creation fails.
 - **Version Fallbacks**: Replaced hardcoded legacy `'1.0.0'` fallbacks in `createProject`/`saveProject` with `scratchJrVersion` (`desktop-v1.5.9`) to ensure lobby queries match.
 - **DevTools**: Disabled automatic DevTools popup on startup (`DEBUG_LOAD_DEVTOOLS = false`).
+

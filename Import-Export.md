@@ -35,6 +35,22 @@ Two menu items under **File** (editor):
 | **Export Project (.sjr)...** | Zips the currently open project (`IO.zipProject`): `project/data.json` + every referenced user asset, STORE-compressed, base64 over IPC → native save dialog → binary write as `<Project Name>.sjr`. |
 | **Export Stage as PNG...** | Composites the current page at **960×720** (opaque background, no thumbnail mask) using the same painter the thumbnails use (`Page.renderStageToCanvas`), then saves through a native save dialog. |
 
+
+## Android Import & Export
+
+On Android, `.sjr` projects are fully interchangeable with desktop `.sjr` files:
+
+### Android Import (Files & Apps)
+- Tapping a `.sjr` file in Google Drive, Files, WhatsApp, or email opens ScratchJr via `android.intent.action.VIEW`.
+- `MainActivity.kt` opens the content URI via `ContentResolver`, streams base64 data, and queues the payload.
+- Upon lobby load (`document.body[data-scratchjr-page="home"]`), the payload is flushed to `PlatformBridge.loadProjectFromSjr()`.
+- Assets are unpacked into `files/media/`, and the project row is inserted into SQLite with `isgift = 1` (rendered with a gift ribbon).
+
+### Android Export (System Share Sheet)
+- Tapping the Project Info ribbon tab in the editor provides **For Parents** / Share options.
+- `AndroidBridge.sendSjrUsingShareDialog` / `sendExportedSjr` writes the `.sjr` package to `cacheDir/exports/`.
+- Launches the native Android Share Sheet (`Intent.createChooser`) with `FileProvider` URI permission grants (`FLAG_GRANT_READ_URI_PERMISSION`).
+- Can be shared directly to Google Drive, Nearby Share / Quick Share, email, or messaging apps.
 ## Where data lives after import/export
 
 ```
@@ -61,3 +77,4 @@ Documents\ScratchJR\
 | Import merge | `IO.loadProjectFromSjr` — jszip 3 `loadAsync` + per-entry `async('binarystring')` |
 | Menu wiring | `src/main.ts` (items) → `export-project-request` / `export-stage-request` events → `entry/editor.ts` handlers |
 | Save dialogs | `save-sjr-file` / `save-stage-png` channels in `src/main/ipc-handlers.ts` |
+

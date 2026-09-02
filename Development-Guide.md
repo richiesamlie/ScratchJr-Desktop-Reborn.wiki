@@ -131,6 +131,40 @@ Covered contracts: script-strip decode/re-encode identity, page-bag
 encode/decode, runtime primitives (`Prims.Home`/`SetSpeed`/`Show`/`Hide`), and
 `Thumbs.getPagePos` scroll math.
 
+
+## Building for Android
+
+### Requirements
+- **JDK**: Java 17 or Java 21 (ensure `JAVA_HOME` is set).
+- **Android SDK**: `cmdline-tools`, `platform;android-36`, `build-tools;36.0.0`.
+- An Android physical device (Developer Mode + USB Debugging) or AVD emulator.
+
+### Build Steps
+```powershell
+# 1. Package web assets into android/app/src/main/assets/
+npm run build:android
+
+# 2. Build Debug APK
+cd android
+.\gradlew assembleDebug
+
+# 3. Install on connected device / emulator
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+# 4. View runtime logs
+adb logcat -s ScratchJr-JS AndroidBridge Chromium
+```
+
+### Release Signing
+Release builds require keystore environment variables:
+```powershell
+$env:ANDROID_KEYSTORE_FILE = "path/to/keystore.jks"
+$env:ANDROID_KEYSTORE_PASSWORD = "keystore-pass"
+$env:ANDROID_KEY_ALIAS = "key-alias"
+$env:ANDROID_KEY_PASSWORD = "key-pass"
+
+.\gradlew assembleRelease bundleRelease
+```
 ## Releasing
 
 ```bash
@@ -164,3 +198,4 @@ git tag vX.Y.Z && git push origin vX.Y.Z  # CI builds all 6 targets + MSI + rele
   Windows and Linux (x64) as a release-workflow step.
 - `MediaLib.keys` is populated asynchronously at runtime — tests must not depend
   on it (use the `Page`-with-data construction above).
+
