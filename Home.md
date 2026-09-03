@@ -1,44 +1,52 @@
 # ScratchJr Reborn Wiki
 
-Documentation for **ScratchJr Reborn** (v1.9.0-android / v1.8.x) — a modernized
-cross-platform port of ScratchJr for Windows, macOS, Linux, and Android, built on Electron
-and a native Kotlin shell with a fully typed, sandboxed architecture.
+Documentation for **ScratchJr Reborn** (v2.0.0) — a modernized
+universal multi-target port of ScratchJr for **Web & PWA (in-browser)**, **Desktop (Windows, macOS, Linux)**, and **Native Android**, built on Electron,
+a native Kotlin shell, and WebAssembly SQLite with a fully typed, sandboxed architecture.
+
+## Universal Platforms
+
+- **🌐 [Web & PWA Online](https://richiesamlie.github.io/ScratchJr-Desktop-Reborn/play/)**: Instant access in any browser (Chromebooks, iPads, PCs) or installable as an offline PWA.
+- **🖥️ [Desktop Editions](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/latest)**: Hardened Electron builds for Windows (`.msi` / `.zip`), macOS (Intel & Apple Silicon), and Linux (`x64` / `arm64`).
+- **📱 [Android App](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/latest)**: High-performance Kotlin shell APK/AAB for Android 7.0+ (API 24 to 36).
 
 ## Documentation Index
 
-- **[[Development-Guide]]**: building, running, testing (unit + CDP harnesses), packaging, and releasing for Desktop and Android.
+- **[[Development-Guide]]**: building, running, testing (unit + CDP harnesses), packaging, and releasing for Web/PWA, Desktop, and Android.
+- **[[Web-Port]]**: WebAssembly SQLite in-browser, IndexedDB persistence, Service Worker offline caching, and GitHub Pages dual-page deployment.
 - **[[Android-Port]]**: native Android architecture, Kotlin shell, bridge specifications, ADB debugging, and phone responsive layout.
 - **[[Engine-Architecture]]**: the editor engine, runtime execution model, and the modular seams (EnginePorts + model registry).
 - **[[IPC-Inventory]]**: every IPC channel between main and renderer, transport model, and how to add one.
-- **[[Import-Export]]**: the `.sjr` project format — drag-drop import, File-menu export, Android Intent import, and native Share Sheet export.
+- **[[Import-Export]]**: the `.sjr` project format — 1-click lobby export button, Ctrl+S editor export, drag-drop import, Android Intent import, and native Share Sheet export.
 - **[[Changelog]]**: release history.
 
-## Architecture at a glance (Dual-Host Model)
+## Architecture at a glance (Tri-Host Model)
 
 ```
-┌──────────────────────── Renderer (sandboxed, strict TypeScript) ────────────────────────┐
-│  UI singletons (Thumbs / Palette / ScriptsPane / Undo…)                                 │
-│        ▲  EnginePorts (typed seam)      │ modelRegistry (WeakMap refs)                  │
-│  editor/engine + editor/blocks          ▼                                               │
-│  hostClient.js: routes to window.scratchjr (desktop) or webhost.js (Android)            │
-└───────────────────────────┬───────────────────────────────────┬─────────────────────────┘
-                            │ (Electron IPC)                    │ (AndroidInterface bridge)
-┌───────────────────────────▼──────────────┐  ┌─────────────────▼─────────────────────────┐
-│ Desktop Main Process                     │  │ Android Native Shell (Kotlin / API 36)    │
-│ ipc-handlers → db-intents → sql.js       │  │ AndroidBridge.kt + MediaCache.kt (LRU)    │
-│ data-store → Documents/ScratchJR/media   │  │ AndroidDatabaseManager.kt (SQLite WAL)    │
-└──────────────────────────────────────────┘  └───────────────────────────────────────────┘
+┌──────────────────────── Renderer (sandboxed, strict TypeScript) ────────────────────────────────────────────────────────┐
+│  UI singletons (Thumbs / Palette / ScriptsPane / Undo…)                                                                │
+│        ▲  EnginePorts (typed seam)      │ modelRegistry (WeakMap refs)                                                 │
+│  editor/engine + editor/blocks          ▼                                                                              │
+│  hostClient.js: routes to window.scratchjr (desktop), webhost.js (Android), or browserClient.js (Web/PWA)               │
+└───────────────┬───────────────────────────────────┬───────────────────────────────────────────┬────────────────────────┘
+                │ (Electron IPC)                    │ (AndroidInterface bridge)                 │ (In-browser WASM / IDB)
+┌───────────────▼──────────────┐  ┌─────────────────▼─────────────────────────┐  ┌──────────────▼────────────────────────┐
+│ Desktop Main Process         │  │ Android Native Shell (Kotlin / API 36)    │  │ Browser & PWA Host (browserClient.js) │
+│ ipc-handlers → db-intents    │  │ AndroidBridge.kt + MediaCache.kt (LRU)    │  │ WebAssembly sql.js (in-memory SQLite) │
+│ data-store → Documents/media │  │ AndroidDatabaseManager.kt (SQLite WAL)    │  │ IndexedDB backing (db_bytes & media)  │
+└──────────────────────────────┘  └───────────────────────────────────────────┘  └───────────────────────────────────────┘
 ```
 
 Key invariants:
 
-- **Host-Neutral Web Core**: The web renderer runs identically in Electron and Android WebView via `hostClient.js`.
-- The renderer sends **no SQL text** — `src/lib/db-intents.ts` composes parameterized statements on desktop; `AndroidDatabaseManager.kt` executes parameterized SQLite with WAL journaling on Android.
+- **Host-Neutral Web Core**: The web renderer runs identically in Electron, Android WebView, and modern web browsers via `hostClient.js`.
+- The renderer sends **no SQL text** — `src/lib/db-intents.ts` composes parameterized statements on desktop; `AndroidDatabaseManager.kt` executes parameterized SQLite with WAL journaling on Android; `src/browserClient.js` runs parameterized statements in in-memory `sql.js` on Web.
 - `editor/engine` and `editor/blocks` have **zero runtime imports** of UI singletons or the `ScratchJr` god object; they use `EnginePorts`.
 - Element→model lookups go through `modelRegistry.ts` — there are no `div.owner` expandos left.
-- Media assets live as **files** under `Documents\ScratchJR\media` (Desktop) or `files/media/` (Android) with atomic `.bak` rotation on writes.
+- Media assets live as **files** under `Documents\ScratchJR\media` (Desktop), `files/media/` (Android), or IndexedDB store `scratchjr-media` (Web) with atomic `.bak` rotation on writes.
 - Mobile displays: Sub-740px smartphone displays use dynamic responsive scaling (`currentUiScale = innerHeight / 740`) with 1:1 touch coordinate mapping.
 
 ## Quick Links
+- **[Live Web App](https://richiesamlie.github.io/ScratchJr-Desktop-Reborn/play/)**
 - **[Latest Releases](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases)**
 - **[Source Code Repository](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn)**

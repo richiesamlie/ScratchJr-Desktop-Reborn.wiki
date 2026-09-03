@@ -28,12 +28,15 @@ Notes:
 
 ## Export
 
-Two menu items under **File** (editor):
+Multiple ways to export a project:
 
-| Menu item | What it does |
-|-----------|--------------|
-| **Export Project (.sjr)...** | Zips the currently open project (`IO.zipProject`): `project/data.json` + every referenced user asset, STORE-compressed, base64 over IPC → native save dialog → binary write as `<Project Name>.sjr`. |
-| **Export Stage as PNG...** | Composites the current page at **960×720** (opaque background, no thumbnail mask) using the same painter the thumbnails use (`Page.renderStageToCanvas`), then saves through a native save dialog. |
+| Method | Where | What it does |
+|---|---|---|
+| **1-Click Lobby Export (`exportit.svg`)** | Lobby (project card) | Long-press or right-click any project card to reveal the green export button. Exports `.sjr` instantly without opening the editor. |
+| **Keyboard Shortcut (`Ctrl+S`)** | Editor | Saves the latest project changes to SQLite, zips the project, and prompts to download/save as `<Project Name>.sjr`. |
+| **Menu: Export Project (.sjr)...** | Desktop File Menu | Zips the open project (`IO.zipProject`): `project/data.json` + every referenced user asset, base64 over IPC → native save dialog. |
+| **Menu: Export Stage as PNG...** | Desktop File Menu | Composites the current page at **960×720** (opaque background) using `Page.renderStageToCanvas`, saving as PNG. |
+| **Web / Browser Download** | Web / PWA | Triggers native browser download of `<Project Name>.sjr`. |
 
 
 ## Android Import & Export
