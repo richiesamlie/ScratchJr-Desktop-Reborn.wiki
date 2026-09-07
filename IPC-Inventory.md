@@ -53,8 +53,8 @@ rowid or the changed-row count, exactly like the legacy contract.
 
 | Channel | Args | Return |
 |---------|------|--------|
-| `database_stmt` | intent JSON string | rowid (INSERT) / changes (UPDATE, DELETE); negative = failure code |
-| `database_query` | intent JSON string | JSON rows array string; `'[]'` when unavailable |
+| `database_stmt` | intent (`DbIntent` structured object or JSON string) | rowid (INSERT) / changes (UPDATE, DELETE); negative = failure code |
+| `database_query` | intent (`DbIntent` structured object or JSON string) | JSON rows array string; `'[]'` when unavailable |
 
 ### Settings & Resources
 
@@ -78,15 +78,15 @@ rowid or the changed-row count, exactly like the legacy contract.
 ### Media I/O
 
 Media bytes live as files under `Documents\ScratchJR\media` (legacy base64
-rows in `PROJECTFILES` are still readable). Chunked reads exist because
-legacy code slices large payloads over IPC.
+rows in `PROJECTFILES` are still readable). Direct single-call `io_getmedia`
+is the modern primary transport; chunked methods are preserved for legacy backward compatibility.
 
 | Channel | Args | Return |
 |---------|------|--------|
-| `io_getmedia` | name | full base64 or null |
-| `io_getmedialen` | name, cacheKey | length (caches payload under key) |
-| `io_getmediadata` | key, offset, length | slice of cached base64 |
-| `io_getmediadone` | key | true (evicts cache entry) |
+| `io_getmedia` | name | full base64 or null (direct single-roundtrip) |
+| `io_getmedialen` | name, cacheKey | length (caches payload under key - deprecated) |
+| `io_getmediadata` | key, offset, length | slice of cached base64 (deprecated) |
+| `io_getmediadone` | key | true (evicts cache entry - deprecated) |
 | `io_setmedia` | base64, ext | `<md5>.<ext>` (content-addressed) |
 | `io_setmedianame` | base64, name, ext | `<name>.<ext>` |
 
