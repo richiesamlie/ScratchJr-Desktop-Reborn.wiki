@@ -1,6 +1,6 @@
 # ScratchJr Reborn Wiki
 
-Documentation for **ScratchJr Reborn** (v2.1.1) — a modernized
+Documentation for **ScratchJr Reborn** (v2.3.0) — a modernized
 universal multi-target port of ScratchJr for **Web & PWA (in-browser)**, **Desktop (Windows, macOS, Linux)**, and **Native Android**, built on Electron,
 a native Kotlin shell, and WebAssembly SQLite with a fully typed, sandboxed architecture.
 
@@ -32,7 +32,7 @@ a native Kotlin shell, and WebAssembly SQLite with a fully typed, sandboxed arch
                 │ (Electron IPC)                    │ (AndroidInterface bridge)                 │ (In-browser WASM / IDB)
 ┌───────────────▼──────────────┐  ┌─────────────────▼─────────────────────────┐  ┌──────────────▼────────────────────────┐
 │ Desktop Main Process         │  │ Android Native Shell (Kotlin / API 36)    │  │ Browser & PWA Host (browserClient.js) │
-│ ipc-handlers → db-intents    │  │ AndroidBridge.kt + MediaCache.kt (LRU)    │  │ WebAssembly sql.js (in-memory SQLite) │
+│ ipc-handlers → db-intents    │  │ AndroidBridge.kt (direct media)           │  │ WebAssembly sql.js (in-memory SQLite) │
 │ data-store → Documents/media │  │ AndroidDatabaseManager.kt (SQLite WAL)    │  │ IndexedDB backing (db_bytes & media)  │
 └──────────────────────────────┘  └───────────────────────────────────────────┘  └───────────────────────────────────────┘
 ```
