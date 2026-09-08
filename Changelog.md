@@ -23,6 +23,8 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
   - Added live dashed circular preview cursor indicating eraser radius and position.
   - Connected eraser stroke width to the left pen size selector.
   - Preserved mask serialization in `SVGTools.saveShape` / `saveBackground` and restoration in `Paint.createBkgFromXML` / `createCharFromXML`.
+  - Added mask translation support in `Transform.translateTo` so erase paths correctly shift with viewBox bounds on save.
+  - Updated `SVG2Canvas.drawBorder` and `drawInCanvas` to skip `<defs>`/`<mask>` nodes and apply `destination-out` compositing for `#paintEraserMask`, preventing the sprite selection sticker border from filling erased regions with solid white.
   - Synchronized Undo/Redo history via `PaintUndo` snapshotting layer and mask definitions in tandem.
 - **Multiple Brush Styles (Issue #7)**:
   - Added brush style selector on the left palette supporting 3 styles: Normal (round stroke), Flat (calligraphic square/miter stroke), and Dotted (`stroke-dasharray`).
