@@ -3,6 +3,21 @@
 All notable changes to **ScratchJr Reborn**. The repo is developed on
 `master`; releases are tagged `vX.Y.Z` and built by CI.
 
+## [Unreleased]
+
+### UI & Styling Overhaul
+- **Soft Tactile 3D Modernization**:
+  - Introduced cohesive design tokens (`design-tokens.css`) supporting modern tactile styling with complete backward compatibility for `data-theme="classic"`.
+  - Modernized Editor UI: top bar, palette tabs, block tray, stage borders, and side panels.
+  - Modernized Home & Lobby UI: header navigation, tab title pills, new project card, and tactile settings language cards.
+  - Restored classic physical stacked-page cards (`project1.png` through `project4.png`) and original "Open" import card icon.
+  - Fixed deletion badge placement on page thumbnails (`top: 6px; left: 6px`) to mirror page numbers and avoid accidental dismissals.
+  - Centered Add-Page `+` icon and made Add-Sprite box fully clickable across the entire card width.
+- **In-App Guides Realignment**:
+  - Resolved diagram coordinate offset in Interface and Paint Editor guides by removing legacy hardcoded transforms (`translate(-200px, -50px)`).
+  - Replaced overlapping description key cards with responsive 2-column layout and elevated tactile cards.
+  - Modernized footer navigation tabs, blocks guide, and about page.
+
 ## [v2.4.0] - 2026-09-08
 
 **Minor Release: Advanced Paint Editor (Zoom Controls, Freehand Masking Eraser, Full Color Picker, Brush Styles), Sensing 'If Touching Color' Block, 10 Pages Support, and Sprite Library Thumbnail Self-Healing.**
@@ -37,8 +52,6 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
   - Added brush style selector on the left palette supporting 3 styles: Normal (round stroke), Flat (calligraphic square/miter stroke), and Dotted (`stroke-dasharray`).
 - **"If Touching Color" Block (`ontouchcolor`) (Issue #7)**:
   - Added new Start/sensing block with color menu dropdown (Red, Orange, Yellow, Green, Blue, Purple) and stage canvas pixel-level collision detection.
-- **In-App Stage Loupe Eyedropper (Issue #7)**:
-  - Interactive circular magnifier loupe with $11 \times 11$ zoomed pixel grid, crosshairs, and live outer color preview ring for sampling arbitrary stage/UI colors.
 - **10 Pages Support (Issue #7)**:
   - Raised project maximum page limit from 8 to 10 in `settings.json`.
 
@@ -119,13 +132,13 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
 
 **Minor Release: Horizontal Flip Block, Smart Asset Library Categorization & Search, 1-Click SJR Open Card, Web/PWA Storage Resilience, and UTF-8 Safe Serialization.**
 
-### New Features & Robustness Improvements
+### New Features
 - **Horizontal Flip Motion Block (`flipX`)**:
   - Inspired by [`wangzongjun/ScratchJr`](https://github.com/wangzongjun/ScratchJr). Integrated `flipX` motion block into the Blue Motion palette (`BlockSpecs.ts`, `Prims.ts`, `Sprite.ts`).
   - Added vector block icon `FlipX.svg` with native sprite orientation flipping and reset on `goHome`.
 - **Media Library Categorization & Real-Time Search**:
   - Inspired by [`wangzongjun/ScratchJr`](https://github.com/wangzongjun/ScratchJr). Added `LibraryEx.ts` classification engine for costumes and backgrounds.
-  - Interactive category tab pills (`#libclassification`) and live multi-token search box (`#libsearch`) in `Library.ts`.
+  - Interactive category tab pills (`#libclassification`) and instant multi-token search box (`#libsearch`) in `Library.ts`.
 - **Lobby 1-Click `.sjr` Import Card**:
   - Inspired by [`wangzongjun/ScratchJr`](https://github.com/wangzongjun/ScratchJr). Dedicated "Open" card next to "+" in the lobby (`Home.ts`) with cross-platform native file dialog support.
 - **Unicode UTF-8 Safe SVG & Text Base64 Serialization**:
@@ -166,7 +179,7 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
 - **UI & Ergonomic Polish**:
   - Repositioned Funky Red sprite on start screen (`top: -10%; left: 76%; height: 54%; z-index: 12`) to frame the logo and match visual weight across all platforms.
 
-## [v1.9.0-android] - 2026-09-02
+## [v1.9.0-android] - 2026-09-02 (Branch `mobile/android`)
 
 **Native Kotlin Android port, hardware camera & microphone capture, transactional storage, touch navigation, and cross-platform `.sjr` import/export.**
 
@@ -175,8 +188,6 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
   - High-performance Kotlin shell utilizing `WebViewAssetLoader` with domain `https://appassets.androidplatform.net`, `@JavascriptInterface` bridge (`AndroidBridge`), and native SQLite with Write-Ahead Logging (WAL).
   - Target Android 16 (API 36, mandatory Play target SDK) with `minSdk 24` (Android 7.0+).
   - Strict CI hygiene guard preventing generated build artifacts from being committed under `android/app/src/main/assets/`.
-- **Smartphone & Tablet Responsive Scaling**:
-  - Dynamic frame scale for sub-740px screens with 1:1 touch coordinate normalization.
 - **Shared AV & Hardware Capture**:
   - Unified web AV layer (`src/webav.js` and `src/webhost.js`) supporting microphone voice recording via MediaRecorder (Opus `.webm` / `.wav` data URIs) and paint-editor photo capture via `getUserMedia` and HTML5 canvas.
   - Native runtime permissions handling for `CAMERA` and `RECORD_AUDIO` with graceful degradation when denied.
@@ -184,7 +195,6 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
   - Full desktop SQLite intent protocol compatibility without sending raw SQL across bridge.
   - Transactional project storage and `.bak` media rotation via atomic `Files.move(REPLACE_EXISTING)`.
   - Process-death resilience (`onPause` immediate project flush) and lifecycle cleanup.
-  - Synchronized 50-entry LRU `MediaCache` with `onTrimMemory` memory pressure evacuation.
 - **Touch & Responsive Navigation**:
   - Full touch input compatibility with `bindTap` shims preventing touch-delay and event blocking.
   - Fullscreen immersive mode (`shortEdges` cutout handling, hidden system bars).
@@ -202,9 +212,69 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
   - Whitelisted `'media'`, `'mediaKeySystem'`, `'microphone'`, `'camera'`, `'audioCapture'`, and `'videoCapture'` in main-process permission handlers (`window-lifecycle.ts`), eliminating silent hardware blocking during sound recording and character photo snapshots on Electron 43+ (Chromium 150).
 - **Hybrid Input & Smartboard Touch/Pointer Resilience**:
   - Enhanced `Events.getTargetPoint` to defensively extract coordinates across `MouseEvent`, `TouchEvent` (active and changed touches), and `PointerEvent`, preventing `NaN` drag calculations and dropped blocks on classroom Smartboards, touchscreen laptops, and stylus pens.
+  - Concurrently bound mouse and touch move/end listeners during active drag sessions.
 - **Data Integrity & Thumbnail Protection**:
-  - Atomic `.bak` database rotations, transaction-safe media migrations, and safe fallback handling.
-## v1.7.3 — 2026-08-27
+  - Updated `DatabaseManager.mediaInUse` to verify both `json` and `thumbnail` columns in `PROJECTS`, preserving project preview PNGs and raster thumbnails (`ALTMD5`) from premature deletion during asset cleanup.
+  - Added startup detection and cleanup of orphaned SQLite `.tmp` transaction files.
+  - Surfaced user-facing alert dialogs when unrecoverable database corruption occurs.
+  - Made `.sjr` project import fully transactional (asset extraction and thumbnail validation must complete before project row insertion) with error dialogs for corrupted archives.
+  - Hardened SVG imports by confining `xlink:href` strictly to `data:` URIs and clamping canvas dimensions to $[1, 4096]\text{px}$.
+- **Supply Chain & MSI Fleet Deployment**:
+  - Pinned all 5 GitHub Actions in the release workflow to immutable 40-character commit SHAs with scoped `contents: read` permissions.
+  - Added SHA-256 integrity verification (`6ac824e...`) for WiX 3.14 binaries in CI.
+  - Pinned stable MSI `UpgradeCode` (`{E4346E7F-98B4-4602-9FAA-5AF8C9844BA7}`), default `perMachine` install mode, and injected uninstallation cleanup action for `REMOVE_DATABASE=1`.
+  - Wired code signing parameters (`windowsSign` and `osxSign`/`osxNotarize`) in packaging scripts.
+  - Updated esbuild compiler target to `chrome150`.
+
+### Documentation
+- Published comprehensive architecture guide ([`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)), security threat model ([`docs/THREAT-MODEL.md`](./docs/THREAT-MODEL.md)), school deployment runbook ([`docs/SCHOOL-DEPLOYMENT.md`](./docs/SCHOOL-DEPLOYMENT.md)), and release maintainer procedures ([`docs/RELEASE.md`](./docs/RELEASE.md)).
+
+### Testing & Verification
+- Added `tests/unit/audit-remediation.test.js` covering all remediations, reaching **153 automated unit tests** across 18 test files (100% green).
+
+## [v1.7.5] - 2026-08-28
+
+**Custom Image Import for Characters & Backdrops, drag-and-drop file loading, and robust raster-to-SVG wrapping.**
+
+### Features & Enhancements
+- **Custom Image Import (Characters & Backdrops)**:
+  - Added dedicated **Import Media Button** (`importmedia.svg`) to both Character and Backdrop library modals.
+  - Added native **Drag-and-Drop** file loading onto the open library modal for quick desktop asset additions.
+  - Supports `.png`, `.jpg`, `.jpeg`, and `.svg` image formats with automatic filename sanitization.
+  - Seamless raster-to-SVG wrapping with embedded image data to guarantee full compatibility with physics, scaling, animations, paint editor overlays, and `.sjr` cross-device sharing.
+  - Generates crisp 120x90 canvas thumbnails and registers imported assets directly into the SQLite database.
+- **Library Query Normalization**:
+  - Relaxed query filters so user-imported assets with various image formats display immediately.
+  - Added debounce guard and unified event flow to prevent double duplication in lobby.
+
+### Testing & Verification
+- Added `tests/unit/custom-image-import.test.js` verifying image filename sanitization and library header initialization.
+- 143 automated unit tests across 17 test files; full end-to-end CDP simulation verifying PNG and JPG image imports in Electron.
+
+## [v1.7.4] - 2026-08-28
+
+**Kid-friendly Paint Editor shape tools, project remix duplication, and scoped desktop shortcuts.**
+
+### Features & Enhancements
+- **Paint Editor Shape Tools**:
+  - Added dedicated **Straight Line Tool** (`line`) with 45° angle snapping via `Shift`.
+  - Added **5-Pointed Star Tool** (`star`) generating smooth vector paths with full paintbucket fill support.
+  - Added geometric constraint snapping: hold `Shift` while dragging to draw perfect squares, circles, and equilateral triangles.
+  - Refactored paint palette left toolbar layout with proportional icon scaling (`background-size: contain`) and centered stroke width selectors to prevent icon and preview overlaps.
+  - Enriched color swatch palette with radiant gold (`#FFD700`) and cleaned up whitespace issues in color definitions.
+- **Project Duplication ("Remix")**:
+  - Added 1-click **Duplicate/Remix** button to project tiles in the Lobby to create instant safe copies of projects with all pages, sprites, and scripts preserved.
+  - Added kid-safe **500ms press-and-hold** (or right-click) edit mode to protect children from accidental deletions or duplications.
+  - Symmetrical button placement on lobby project cards (Delete on top-left, Duplicate on top-right).
+- **Window-Scoped Keyboard Shortcuts**:
+  - Replaced Electron's OS-wide `globalShortcut` with window-scoped `before-input-event` listeners. Hotkeys (`Ctrl+S`, `Ctrl+Z`, `Ctrl+Shift+Z`/`Ctrl+Y`, `Ctrl+N`) now only execute when ScratchJr is active and focused.
+
+### Testing & Verification
+- Added `tests/unit/paint-shapes.test.js` verifying vector path generation, star vertices, and swatch palette contracts.
+- Added `tests/unit/project-duplicate.test.js` verifying unique name generation and lobby control safety states.
+- 141 automated unit tests across 16 test files; end-to-end smoke test and pointer interaction test harnesses clean.
+
+## [v1.7.3] - 2026-08-27
 
 **Platform naming normalization & cleanup.**
 
@@ -220,16 +290,46 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
 - Updated all test fixtures and mocks to use `src/app/src/platform/`.
 - All 132 automated unit tests passing; clean strict typecheck and linter.
 
-## v1.7.2 — 2026-08-27
+## [v1.7.2] - 2026-08-27
 
 **Code cleanup release.** No user-facing behavior changes.
 
 ### Cleanup
-- **Dead code removed** (~970 lines): 46 renderer methods/functions that were never called (Path, Layer, SVGTools, Camera, Sprite, UI, Undo, Events, Block, BlockSpecs, Matrix, SVG2Canvas), plus the whole Stage debug-mask block and unimported constants.
-- **Deduplication**: shared CDP plumbing extracted to `scripts/cdp-session.js`; test helper modules single-sourced under `tests/unit/helpers/`.
-- **Main-process shrink**: removed six never-true `DEBUG_*` flags and guards; merged auto-recovery blocks; table-driven global shortcut registrations.
+- **Dead code removed** (~970 lines): 46 renderer methods/functions that were
+  never called (Path, Layer, SVGTools, Camera, Sprite, UI, Undo, Events, Block,
+  BlockSpecs, Matrix, SVG2Canvas), plus the whole Stage debug-mask block and
+  unimported `STAGE_WIDTH`/`STAGE_HEIGHT` constants.
+- **Deduplication**: shared CDP plumbing extracted to `scripts/cdp-session.js`
+  (used by `npm run smoke` and `npm run interact`); four test helper modules
+  single-sourced under `tests/unit/helpers/` — zero test assertions changed.
+- **Main-process shrink**: removed six never-true `DEBUG_*` flags and their
+  ~34 guards; eliminated data-store pass-through wrappers; merged the duplicated
+  auto-recovery block in `open()`; dropped the unused `string` variant of
+  `stmt()`/`query()`; `ensureDir` → `fs.mkdirSync({ recursive: true })`;
+  `globalShortcut` registrations table-driven; `io_getfile`/`io_getmedia`
+  share one handler; unused `_currentTag` parameter and duplicate
+  `UpdateInfo` interface removed.
+- **Config/CI**: dead `eslintIgnore` key, stale `.eslintignore` line, unused
+  `forge.config.js` variables, and the unused workflow_dispatch `tag` input
+  plus echo-only verify lines removed; `docs/development.md` now points at the
+  real packaged smoke command.
 
-## v1.7.1 — 2026-08-26
+### Fixes
+- **Release-version drift guard**: `scripts/build-renderer.js` now rewrites
+  `src/app/settings.json`'s `scratchJrVersion` to match `package.json` at
+  every build, so the in-app About / project metadata screens always show
+  the current version instead of a stale baked-in value.
+- **CI version consistency**: the release workflow now refuses to publish if
+  the pushed tag's `vX.Y.Z` doesn't equal `package.json` `version` (no more
+  MSI artifacts shipping a different label than the tag), and verifies the
+  packaged `settings.json` `scratchJrVersion` matches the tag at the end
+  of the build.
+
+### Verification
+- `npm run lint` 0 · `npm run typecheck` 0 · `tsc -p tsconfig.main.json` 0
+- `npm test` 131/131 passing · `npm run smoke` PASS
+
+## [v1.7.1] � 2026-08-26
 
 **Share & polish release.** Projects can now leave the machine as easily as
 they arrive.
@@ -237,15 +337,15 @@ they arrive.
 ### Features
 - **`.sjr` Import**: drag a `.sjr` project file anywhere onto the lobby;
   assets merge, names dedupe, and the lobby refreshes automatically.
-- **`.sjr` Export**: `File` → `Export Project (.sjr)...` saves the open
+- **`.sjr` Export**: `File` ? `Export Project (.sjr)...` saves the open
   project as a shareable `.sjr` (native save dialog, `.sjr` filter).
-- **Stage PNG Export**: `File` → `Export Stage as PNG...` renders the
-  current page at 960×720 into a chosen PNG.
+- **Stage PNG Export**: `File` ? `Export Stage as PNG...` renders the
+  current page at 960�720 into a chosen PNG.
 
 ### Fixes
 - **jszip 3 migration for the dormant share paths**: `zipProject` /
   `loadProjectFromSjr` used jszip 2 sync APIs (`generate`/`load`/
-  `asBinary`) that are throw-stubs on the bundled jszip 3.10 — both would
+  `asBinary`) that are throw-stubs on the bundled jszip 3.10 � both would
   have crashed on first use. Rewritten onto `generateAsync`/`loadAsync`.
 - **Distinct DB error codes** (`-1` closed, `-2` intent rejected,
   `-3` SQL error) with renderer-side reason logging, replacing the single
@@ -256,8 +356,7 @@ they arrive.
 ### Housekeeping
 - Removed stale handoff docs, one-off fix scripts, and the outdated IPC
   inventory; refreshed `docs/README.md` and main README.
-
-## v1.7.0 — 2026-08-24
+## [v1.7.0] � 2026-08-24
 
 **Modernization release.** The legacy tablet architecture was refactored to a
 typed, tested, sandboxed desktop architecture while preserving full project
@@ -272,13 +371,13 @@ compatibility.
 - **File-backed media:** project assets now live as files under
   `Documents\ScratchJR\media` instead of base64 rows inside the database,
   with a verified one-time startup migration, read-fallback for legacy
-  databases, and atomic writes.
+  databases, and atomic writes. Database saves shrink accordingly.
 - Async (non-blocking) media reads in the main process.
 
 ### Architecture
 - **Engine/UI separation:** all `editor/engine` + `editor/blocks` modules now
   talk to UI singletons through a typed `EnginePorts` seam and to editor state
-  through a kind-tagged model registry (`modelRegistry.ts`) — the invisible
+  through a kind-tagged model registry (`modelRegistry.ts`) � the invisible
   `div.owner` expando object graph is gone.
 - **Per-page bundles:** esbuild code splitting gives each screen only its own
   code (lobby/start no longer parse the block engine or paint editor).
@@ -295,17 +394,120 @@ compatibility.
 ### Quality
 - 127 unit tests including golden undo/save-reload flows, DB intent
   validation, media migration, ETag caching, and setfield parameterization.
-- New CDP harnesses: `npm run smoke` (boot → lobby → editor → help → media
-  round-trip) and `npm run interact` (real pointer drags: sprite move,
-  palette→script block docking, undo replay).
+- New CDP harnesses: 
+pm run smoke` (boot ? lobby ? editor ? help ? media
+  round-trip) and 
+pm run interact` (real pointer drags: sprite move,
+  palette?script block docking, undo replay).
 
-## v1.6.2 — 2026-08-21
+## [v1.5.5] — 2026-08-14
 
-**Save pipeline & database integrity fixes:**
-- **Table Initialization on Database Open**: Fixed `DatabaseManager.open()` to always ensure all tables (`PROJECTS`, `USERSHAPES`, `USERBKGS`, `PROJECTFILES`) are created via idempotent `initTables()` calls.
-- **Auto-Recovery Table Creation**: Fixed `freshDatabase()` so new recovery databases initialize tables without throwing.
-- **Statement Disambiguation**: Updated `db.stmt()` to return `last_insert_rowid()` for `INSERT` statements and rows modified (`changes()`) for `UPDATE`/`DELETE`.
-- **Navigation Safety Net**: Prevented phantom navigation in `Home.gotoEditor` when database project creation fails.
-- **Version Fallbacks**: Replaced hardcoded legacy `'1.0.0'` fallbacks in `createProject`/`saveProject` with `scratchJrVersion` (`desktop-v1.5.9`) to ensure lobby queries match.
-- **DevTools**: Disabled automatic DevTools popup on startup (`DEBUG_LOAD_DEVTOOLS = false`).
+**Stage visibility fix.** The responsive layout now reserves enough vertical
+space for the fixed-size stage canvas, preventing its lower edge from being
+covered by the block palette on shorter windows.
 
+## [v1.5.4] — 2026-08-14
+
+**Startup hotfix.** Prevented the responsive scripts resize from updating the
+scroll canvas before the project page exists, which could leave the editor
+stuck behind its loading backdrop.
+
+## [v1.5.3] — 2026-08-14
+
+**Responsive editor workspace.** The stage and scripts area now adapt to the
+available window height, giving the coding workspace usable space on smaller
+desktop displays. Script canvases, scroll containers, and navigation arrows
+resize together when the layout changes.
+
+## [v1.5.2] — 2026-08-12
+
+**Fixes the character-flood bug.** Clicking the character picker could keep
+adding characters after the picker closed (a closed picker retained its
+selection and mouse handlers, and adds could re-enter while a sprite was
+still loading). Fixes:
+
+- Picker close now resets selection state and detaches mouse handlers; adds are
+  guarded against re-entry while a sprite is loading
+- Sprite registration in `page.sprites` is now idempotent — a sprite re-created
+  with the same id (reload, undo replay) can no longer accumulate duplicate
+  entries
+- Regression tests for both (102 → 103 tests)
+
+**Developer experience:**
+
+- 
+pm install` now builds the renderer bundle (fresh clones boot immediately)
+- Removed dead `UI.scrollContents`
+- New engine tests: Hop / Repeat / Say primitives, Undo page-order chain
+- CI boot-smokes the packaged Windows build before release (catches packaging
+  regressions like the missing-bundle one from v1.5.0/v1.5.1)
+
+## [v1.5.1] — 2026-08-12
+
+**Fully strict, zero-`any` renderer.** `tsc --noEmit` is clean under
+`strict: true` (noImplicitAny, strictNullChecks, strictFunctionTypes,
+strictPropertyInitialization, …). All remaining `any` annotations and
+`Record<string, any>` bags were replaced with real types: the project file
+format is typed (`ProjectData`/`PageData`/`SpriteData`/`EncodedStrip`), the
+drag system uses a typed `DragElement`, and the `HTMLElement.next` vs
+`ChildNode.next` declaration clash (which broke element assignability under
+TS 7) was resolved.
+
+**Renderer test coverage** (new jsdom harness, 98 tests total):
+
+- Script-strip decode/re-encode round-trip (the project file format, incl. loop nesting and arg encoding)
+- Page-bag encode/decode round-trip
+- Runtime primitive execution (Home / SetSpeed / Show / Hide)
+- Scroll-aware page-strip caret math
+
+**Editor polish:**
+
+- The "+ add character" button can no longer be hidden — the character sidebar is sized to fit it at any window size
+- The "+ page" button stays pinned at the bottom of the page strip while pages scroll beneath it
+- The character strip scrolls natively — mouse wheel works without clicking the list first, and the custom scrollbar tracks the real position (previously drag-only, with a stale indicator)
+
+**Release pipeline fixes:**
+
+- The renderer bundle is now built before packaging (locally and in CI). The bundle is gitignored, so earlier CI releases shipped apps **without** it — they could not load their UI. Every release is now boot-verified.
+- CI matrix now produces all five build jobs (an `include` collision had silently dropped the x64 Linux/macOS targets).
+
+## [v1.5.0] — 2026-08-12
+
+**Editor freedom:**
+
+- Pages per project: hardcoded 4 → **8 by default**, configurable via `maxPages` in `settings.json`
+- Scrollable page strip (auto-scrolls to the current page)
+- Larger character sidebar (~5–6 visible; characters per page were never capped)
+- Lobby thumbnails clamp the page-count badge cleanly for multi-page projects
+
+**Full TypeScript migration** — all 56 renderer files `.js` → `.ts`, every
+class declares its fields, `tsc --noEmit` clean (noImplicitThis +
+useUnknownInCatchVariables; full strict shipped in v1.5.1). Migration-surfaced
+bug fixes: sql-validator boot failure, `Record.saveSoundandClose` typo,
+`currentProject` getter-only static, paint close-button render, guarded
+`findKeyframesRule`.
+
+## [v1.4.0] — 2026-08-11
+
+Full modernization (8 phases):
+
+- **Electron 22 → 42.8.1** (Chromium 134), Node 22/26 compatible
+- **IPC**: synchronous `sendSync` (renderer-freezing) → async `invoke`/`handle` (19 channels)
+- **Security**: 
+odeIntegration: true` → `sandbox: true`, CSP on all pages, SQL validation, navigation/permission restrictions, window-open denied
+- **Main process**: 1,122-line monolith → 94-line orchestrator + 5 focused modules
+- **Renderer**: global vendor scripts → esbuild bundler, explicit ESM imports
+- **Tests**: 0 → 80 (vitest: IPC, SQL, paths, layout)
+- **CI**: lint + test + SHA256 checksums + version verification; 26 known vulnerabilities → 0
+
+## [v1.3.x] — original port fixes
+
+19 bug fixes across the main process, renderer engine, and UI (see git history
+for details): desktop mouse interaction, async IPC `event.returnValue`, save-on-close
+data loss, memory leaks, 5 SQL injection parameters, deprecated APIs, and more.
+
+[Unreleased]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/compare/v1.5.2...master
+[v1.5.2]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.2
+[v1.5.1]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.1
+[v1.5.0]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.5.0
+[v1.4.0]: https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/tag/v1.4.0
