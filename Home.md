@@ -1,5 +1,7 @@
 # ScratchJr Reborn Wiki
 
+Unreleased issue #9 work adds Random Wait, Start on Touching Character, and guide entries. See [Changelog](Changelog) for scope and compatibility limits; these changes are not yet a release.
+
 Documentation for **ScratchJr Reborn** (v2.4.0) — a modernized
 universal multi-target port of ScratchJr for **Web & PWA (in-browser)**, **Desktop (Windows, macOS, Linux)**, and **Native Android**, built on Electron,
 a native Kotlin shell, and WebAssembly SQLite with a fully typed, sandboxed architecture.
