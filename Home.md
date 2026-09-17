@@ -1,13 +1,14 @@
 # ScratchJr Reborn Wiki
 
-Documentation for **ScratchJr Reborn** (v2.7.1) — a modernized
-universal multi-target port of ScratchJr for **Web & PWA (in-browser)**, **Desktop (Windows, macOS, Linux)**, and **Native Android**, built on Electron,
+Documentation for **ScratchJr Reborn** (v2.8.0) — a modernized
+universal multi-target port of ScratchJr for **Web & PWA (in-browser)**, **Desktop (Tauri v2 & Electron)**, and **Native Android**, built on Rust, Electron,
 a native Kotlin shell, and WebAssembly SQLite with a fully typed, sandboxed architecture.
 
 ## Universal Platforms
 
 - **🌐 [Web & PWA Online](https://richiesamlie.github.io/ScratchJr-Desktop-Reborn/play/)**: Instant access in any browser (Chromebooks, iPads, PCs) or installable as an offline PWA.
-- **🖥️ [Desktop Editions](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/latest)**: Hardened Electron builds for Windows (`.msi` / `.zip`), macOS (Intel & Apple Silicon), and Linux (`x64` / `arm64`).
+- **🚀 [Lightweight Desktop (Tauri v2 + Rust)](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/latest)**: Ultra-fast, minimal memory (~30MB) native desktop edition for Windows (`.msi` / `.exe` / `.zip`).
+- **🖥️ [Universal Desktop (Electron)](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/latest)**: Battle-tested desktop builds for Windows (`.msi` / `.zip`), macOS (Intel & Apple Silicon), and Linux (`x64` / `arm64`).
 - **📱 [Android App](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases/latest)**: High-performance Kotlin shell APK/AAB for Android 7.0+ (API 24 to 36).
 
 ## Documentation Index

@@ -105,12 +105,13 @@ is the modern primary transport; chunked methods are preserved for legacy backwa
 
 ## How to add a channel
 
-1. **preload.ts** — add the method to the `contextBridge.exposeInMainWorld`
-   object (`ipcRenderer.invoke` for request/response, `.send`/`.on` otherwise).
-2. **globals.d.ts** — extend `IpcBridge` so both sides typecheck.
-3. **main side** — register `ipcMain.handle`/`on` in `ipc-handlers.ts`.
+1. **preload.ts & tauriClient.js** — add the method to the `contextBridge.exposeInMainWorld`
+   object (`ipcRenderer.invoke` for Electron; `tauriInvoke` for Tauri v2).
+2. **globals.d.ts** — extend `IpcBridge` and `ScratchJrBridge` so all sides typecheck.
+3. **Electron main side** — register `ipcMain.handle`/`on` in `ipc-handlers.ts`.
    For anything reaching the database, build a `DbIntent` via
    `src/lib/db-intents.ts` instead of passing SQL text.
-4. If it's a menu-driven flow: add the menu item in `main.ts`, push an event,
-   and handle it in the relevant entry file (see `entry/editor.ts` for the
-   export features).
+4. **Tauri backend side** — register the command in `src-tauri/src/commands.rs` and
+   expose it in `tauri::generate_handler![...]` in `src-tauri/src/lib.rs`.
+5. If it's a menu-driven flow: add the menu item in `main.ts` (Electron) and `lib.rs` (Tauri),
+   push an event, and handle it in the relevant entry file.
