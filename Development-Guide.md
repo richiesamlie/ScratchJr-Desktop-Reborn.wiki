@@ -212,9 +212,10 @@ npm run package:tauri
 
 ```bash
 npm version X.Y.Z --no-git-tag-version   # bumps package.json + lockfile
+# Remember to update src-tauri/Cargo.toml and src-tauri/tauri.conf.json in lockstep!
 git commit -m "release: vX.Y.Z"
 git push origin master
-git tag vX.Y.Z && git push origin vX.Y.Z  # CI builds all 6 targets + MSI + release
+git tag vX.Y.Z && git push origin vX.Y.Z  # CI builds all Electron targets + Windows MSI + Tauri (installer, MSI, zip) + creates GitHub release
 ```
 
 - The workflow matrix is **include-only** (5 build jobs). Do not switch back to
