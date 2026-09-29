@@ -8,8 +8,8 @@ typed by `IpcBridge` in `src/types/globals.d.ts`, adapted for legacy code in
 
 ## Transport model
 
-- **20 request/response channels** — `ipcRenderer.invoke` / `ipcMain.handle` (async, Promise-based)
-- **2 push channels** (renderer → main) — `ipcRenderer.send` / `ipcMain.on`
+- **19 request/response channels** — `ipcRenderer.invoke` / `ipcMain.handle` (async, Promise-based)
+- **1 push channel** (renderer → main) — `ipcRenderer.send` / `ipcMain.on`
 - **5 push events** (main → renderer) — `webContents.send` / bridge callbacks
 - **0 `sendSync`** — the old synchronous transport was fully removed
 - No raw `ipcRenderer` is exposed; only the named bridge methods cross the context bridge.
@@ -44,7 +44,6 @@ rowid or the changed-row count, exactly like the legacy contract.
 
 | Channel | Payload | Purpose |
 |---------|---------|---------|
-| `debugWriteLog` | any | Renderer-side log forwarding |
 | `app-closed-acked` | none | Final ack: flush + save + close + exit |
 
 ## Renderer → Main (invoke/handle)
@@ -62,7 +61,6 @@ rowid or the changed-row count, exactly like the legacy contract.
 |---------|------|--------|
 | `io_getsettings` | — | CSV: documentsPath, debug, soundPerm, cameraPerm |
 | `io_gettextresource` | filename | file contents or null |
-| `io_getIsDebug` | — | boolean |
 | `io_getLang` | — | string from `--lang=xx` or null |
 
 ### File I/O (project-scoped)
