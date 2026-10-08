@@ -51,7 +51,7 @@ node -e "const a=require('@electron/asar');const p='out/ScratchJr-win32-x64/reso
 
 | Flag | Example | Effect |
 |------|---------|--------|
-| `--lang=xx` | `./ScratchJr --lang=fr` | Override locale at launch. Parsed in `src/main/ipc-handlers.js`, exposed via `io_getLang` IPC channel, consumed in `Localization.includeLocales()`. |
+| `--lang=xx` | `./ScratchJr --lang=fr` | Override locale at launch. Parsed in `src/main/ipc-handlers.ts` (Electron) and `src-tauri/src/commands.rs` (Tauri), exposed via `io_getLang` / `io_get_lang` IPC channel, consumed in `Localization.includeLocales()`. |
 
 **Locale resolution order:**
 1. `--lang=xx` flag (highest priority)
