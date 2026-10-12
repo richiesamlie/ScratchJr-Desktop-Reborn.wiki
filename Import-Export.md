@@ -4,18 +4,26 @@
 `project/data.json` (the project bag) plus every referenced user asset under
 `project/{characters,backgrounds,sounds,thumbnails}/`.
 
-## Import (drag & drop)
+## Import
 
-Drag one or more `.sjr` files **anywhere onto the lobby window**. Each file:
+Multiple ways to import `.sjr`, `.zip`, and legacy `.sqlite` / `.db` projects:
 
-1. Is decoded and loaded via jszip (`IO.loadProjectFromSjr`).
-2. `project/data.json` is validated against the format version.
-3. The name is deduplicated ("My Project" → "My Project 2").
-4. A new project row is created (`isgift = 1`, shown with a bow).
-5. Every non-library asset is written into the media store
-   (`Documents\ScratchJR\media\<md5>.<ext>`) — characters and backgrounds also
-   get generated thumbnails and `usershapes` / `userbkgs` rows.
-6. The lobby refreshes automatically once all assets settle.
+| Method | Where | What it does |
+|---|---|---|
+| **1-Click Lobby Import Card** | Lobby (home screen) | Tap the dedicated "Open" project card in the Lobby to launch the native file picker (`.sjr`, `.zip`, `.sqlite`). |
+| **Drag & Drop** | Lobby (home screen) | Drag and drop one or more `.sjr`, `.zip`, or legacy `.sqlite` files anywhere onto the lobby window. |
+| **Menu: Import Project (.sjr)...** | Desktop File Menu | Click `File > Import Project (.sjr)...` on Electron or Tauri desktop builds to open the native file dialog. |
+| **Keyboard Shortcut (`Ctrl+O` / `Cmd+O`)** | Desktop & Web | Triggers the file selection dialog to import a project. |
+
+### Import Processing Flow
+
+1. The archive is decoded and loaded via jszip (`IO.loadProjectFromSjr`) or SQLite WASM (`IO.loadProjectsFromSqlite`).
+2. `data.json` is located (resilient to case, subfolders, and Windows `\` path separators).
+3. The project format version is verified against compatibility limits (supports legacy `1.x`, modern `2.x`, `desktop-vX.Y.Z`).
+4. The project name is deduplicated ("My Project" → "My Project 2").
+5. Non-library assets are written to the media store (`media/<md5>.<ext>`) with generated thumbnails for `usershapes` and `userbkgs`.
+6. On Web / PWA, debounced database transactions are flushed down to IndexedDB (`database_flush`).
+7. The lobby refreshes in-place with `snap.wav` without page reload.
 
 Notes:
 
@@ -23,8 +31,7 @@ Notes:
   characters/sounds ship with the app on every install, so referencing them
   locally always works.
 - Sample-project assets are likewise excluded (they ship with the app).
-- Projects exported from newer app versions are rejected with an upgrade
-  message (format major-version check).
+- Corrupted individual assets are isolated with warnings and do not fail the overall project import.
 
 ## Export
 

@@ -10,7 +10,7 @@ typed by `IpcBridge` in `src/types/globals.d.ts`, adapted for legacy code in
 
 - **19 request/response channels** — `ipcRenderer.invoke` / `ipcMain.handle` (async, Promise-based)
 - **1 push channel** (renderer → main) — `ipcRenderer.send` / `ipcMain.on`
-- **5 push events** (main → renderer) — `webContents.send` / bridge callbacks
+- **6 push events** (main → renderer) — `webContents.send` / bridge callbacks
 - **0 `sendSync`** — the old synchronous transport was fully removed
 - No raw `ipcRenderer` is exposed; only the named bridge methods cross the context bridge.
 
@@ -36,7 +36,8 @@ rowid or the changed-row count, exactly like the legacy contract.
 |---------|---------|---------|
 | `app-close` | none | Close handshake start; renderer saves then replies via `app-closed-acked` |
 | `databaseRestored` | none | DB restored from backup/`.restore`; lobby reloads |
-| `keyboard-shortcut` | `'save' \| 'undo' \| 'redo' \| 'new'` | Global shortcut relay |
+| `keyboard-shortcut` | `'save' \| 'undo' \| 'redo' \| 'new' \| 'import'` | Global shortcut relay |
+| `import-project-request` | none | Menu or `CmdOrCtrl+O` asked to import a project; renderer opens file dialog / imports project |
 | `export-stage-request` | none | Menu asked for a stage PNG; renderer composes 960×720 and calls `save-stage-png` |
 | `export-project-request` | none | Menu asked for a `.sjr` export; renderer zips the open project and calls `save-sjr-file` |
 
