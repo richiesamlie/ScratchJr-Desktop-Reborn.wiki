@@ -3,15 +3,9 @@
 All notable changes to **ScratchJr Reborn**. The repo is developed on
 `master`; releases are tagged `vX.Y.Z` and built by CI.
 
-## [v2.13.4] - 2026-10-15
+## [v2.14.0] - 2026-10-16
 
-**Patch Release: Launch-to-Editor Architecture Optimizations, CSS Cascade Parallelism, Safety Timeouts, Shortcut Deduplication, and Android SQL Hardening.**
-
-### Optimized & Performance
-- **Parallel CSS Loading with Deterministic Cascade (`src/app/src/utils/lib.ts`, `src/app/appEntry.js`)**:
-  - Implemented `loadCssList` helper in `lib.ts` that fetches all page stylesheets concurrently using `Promise.all` while deterministically inserting `<style>` tags into `document.head` in exact list sequence. Eliminates the sequential HTTP/IPC round-trip waterfall in `loadPage` without any CSS specificity/cascade regressions.
-- **Cold Boot & Splash Screen Latency (`src/app/src/entry/index.ts`)**:
-  - Reduced splash screen auto-advance delay from 3000ms to 1500ms and added immediate click/tap-to-skip on the splash frame (`indexFirstTime()`).
+**Minor Release: Comprehensive Cross-Platform Architecture Audit & System-Wide Remediation (Tracks A, B, C, D).**
 
 ### Security & Architecture Audit Remediation
 - **Comprehensive Cross-Platform System Remediation**:
@@ -41,6 +35,16 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
     - Pinned all GitHub Action dependencies to immutable 40-character commit SHAs.
     - Configured secure Android release keystore secrets on GitHub Actions.
     - Integrated Tauri unit tests (`cargo test`) and version lockstep validation in CI.
+
+## [v2.13.4] - 2026-10-15
+
+**Patch Release: Launch-to-Editor Architecture Optimizations, CSS Cascade Parallelism, Safety Timeouts, Shortcut Deduplication, and Android SQL Hardening.**
+
+### Optimized & Performance
+- **Parallel CSS Loading with Deterministic Cascade (`src/app/src/utils/lib.ts`, `src/app/appEntry.js`)**:
+  - Implemented `loadCssList` helper in `lib.ts` that fetches all page stylesheets concurrently using `Promise.all` while deterministically inserting `<style>` tags into `document.head` in exact list sequence. Eliminates the sequential HTTP/IPC round-trip waterfall in `loadPage` without any CSS specificity/cascade regressions.
+- **Cold Boot & Splash Screen Latency (`src/app/src/entry/index.ts`)**:
+  - Reduced splash screen auto-advance delay from 3000ms to 1500ms and added immediate click/tap-to-skip on the splash frame (`indexFirstTime()`).
 
 ### Fixed & Hardened
 - **Project Media Load Deadlock Safety Timeout (`src/app/src/editor/ui/Project.ts`)**:
