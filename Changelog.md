@@ -13,6 +13,35 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
 - **Cold Boot & Splash Screen Latency (`src/app/src/entry/index.ts`)**:
   - Reduced splash screen auto-advance delay from 3000ms to 1500ms and added immediate click/tap-to-skip on the splash frame (`indexFirstTime()`).
 
+### Security & Architecture Audit Remediation
+- **Comprehensive Cross-Platform System Remediation**:
+  - **Zero-Inline Strict CSP & SVG Sanitizer (`svgSanitizer.ts`, `*.html`, `tauri.conf.json`)**:
+    - Eliminated `'unsafe-inline'` from `script-src` across all entry HTML files and Tauri v2 configurations.
+    - Moved inline Service Worker script from `index.html` into `hostClient.js`.
+    - Introduced dedicated SVG sanitizer (`svgSanitizer.ts`) blocking malicious tags (`<script>`, `<foreignObject>`, `<use>`, `<animate*>`), inline `on*` event handlers, and untrusted `href`/`xlink:href` protocols.
+  - **Desktop Backend & Host Parity (Electron & Tauri v2)**:
+    - Enforced `#[serde(deny_unknown_fields)]`, per-operation field allowlists, primitive-only values, and strict `WHERE`/`ORDER BY` checks in `src-tauri/src/db.rs`.
+    - Implemented atomic backup rotation and integrity verification during corruption recovery in Tauri.
+    - Gated DevTools and debug manifest paths in release builds; added a 10s fallback close timer in Tauri `CloseRequested`.
+    - Separated intent rejection (`-2`) from SQLite runtime execution errors (`-3`) in Electron and Tauri.
+  - **Android Native Shell Hardening (`AndroidDatabaseManager.kt`, `AndroidBridge.kt`, `MainActivity.kt`)**:
+    - Added column allowlists and strict `ASC`/`DESC` validation to `AndroidDatabaseManager.kt`.
+    - Stripped base64 prefixes, deleted `.bak` files during clean, and protected against path traversal in `io_gettextresource`.
+    - Restricted FileProvider paths in `file_paths.xml` to `exports/` and `media/`.
+    - Dynamic MIME type resolution for WebView file chooser and background audio pausing in `MainActivity.kt`.
+  - **Web/PWA Resilience & Durability (`browserClient.js`, `webav.js`, `sw.js`)**:
+    - Cached `IDBDatabase` connection handles, enforced schema defaults, and guarded media operations with exclusive locks.
+    - Negotiated dynamic audio MIME types via `MediaRecorder.isTypeSupported` and eliminated async recording races.
+    - Corrected Service Worker precache list, eliminating broken 404 assets and dynamically caching all split chunks.
+  - **Renderer Engine & Paint Editor Hardening**:
+    - Queued concurrent `Project.save` callbacks, eliminating save callback drops and thumbnail deletion races.
+    - Clamped maximum canvas dimensions to 4096px preventing OOM crashes.
+    - Cleaned up event listeners and temporary DOM `<input>` elements in `Record.ts`, `inapp.ts`, `editor.ts`, and `Paint.ts`.
+  - **CI/CD Supply Chain & Packaging**:
+    - Pinned all GitHub Action dependencies to immutable 40-character commit SHAs.
+    - Configured secure Android release keystore secrets on GitHub Actions.
+    - Integrated Tauri unit tests (`cargo test`) and version lockstep validation in CI.
+
 ### Fixed & Hardened
 - **Project Media Load Deadlock Safety Timeout (`src/app/src/editor/ui/Project.ts`)**:
   - Added a 3500ms safety timeout to `Project.loadTask()` during project initialization. In cases where corrupt, missing, or blocked image/audio assets prevent media decrement counters from reaching zero, the loader logs a warning and proceeds into the editor rather than hanging on an infinite loading spinner.
@@ -160,7 +189,7 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
 
 **Minor Release: Project Loading Deadlock Remediation, Asset Cache Deduplication, Refreshed Reborn Desktop Icon, and Legacy JustSch SQLite 1-Click Import.**
 
-### Highlights
+### Fixed
 - **Project Opening & Navigation Freeze Safeguard (Issue #12)**:
   - Fixed deadlock in `BlockSpecs.getImageFrom` by converting single `img.onload` property mutations into resilient event listeners (`addEventListener('load')` and `addEventListener('error')`), guaranteeing `BlockSpecs.loadCount` decrements even if an asset fails or hangs.
   - Added asset deduplication cache in `BlockSpecs.getImageFrom` to prevent duplicate image loading calls from clobbering load tracking, eliminating transition lag and restoring instantaneous Lobby &rarr; Editor navigation.
@@ -169,9 +198,11 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
   - Wrapped `PlatformBridge` IPC invocation methods (`query`, `setfile`, `getfile`, `cleanassets`, etc.) with structured try/catch blocks so rejections or exceptions invoke failure callbacks cleanly rather than indefinitely stalling navigation steps.
   - Hardened Lobby `gotScrollsState` and navigation handlers against unparseable scroll states or missing DOM nodes.
   - Fixed WebAssembly binary path resolution for `sql.js` in browser and Electron renderer contexts.
+
+### Added
 - **Refreshed ScratchJr Reborn Application Icon (`src/icons/`)**:
   - Re-designed application icons across all resolutions (`16x16` up to `1024x1024` and `icon.ico`) featuring a distinctive cosmic gradient badge with `★ REBORN` and metallic gold border, clearly distinguishing ScratchJr Reborn from legacy JustSch installations on desktop taskbars and start menus.
-- **Legacy JustSch Project Database Import (`IO.ts`, `Home.ts`)**:
+- **Legacy JustSch Project Database Import (`src/app/src/platform/IO.ts`, `src/app/src/lobby/Home.ts`)**:
   - Direct 1-click import and drag-and-drop support for legacy JustSch ScratchJr SQLite database files (`.sqllite`, `.sqlite`, `.db`).
   - Seamlessly extracts legacy projects, automatically unpacks embedded base64 assets from `PROJECTFILES` into the active platform media directory, and assigns collision-free unique names in the Reborn lobby.
   - Added unit test suite in `tests/unit/justsch-import.test.js` and automated E2E test in `scripts/smoke-web.js`.
@@ -181,24 +212,28 @@ All notable changes to **ScratchJr Reborn**. The repo is developed on
 
 **Minor Release: Curated Audio FX & Instrument Library, Authentic Natural Animal Sounds, and Cross-Platform Audio Engine Parity.**
 
-### Highlights
-- **Curated Audio FX & Instrument Library (`SoundLib.ts`)**:
-  - Tactile audio library honoring pre-reader ScratchJr core values (ages 5–7).
+### Added
+- **Curated Audio FX & Instrument Library (`src/app/src/utils/SoundLib.ts`)**:
+  - Pre-reader friendly tactile audio library designed specifically for young creators (ages 5–7).
   - 16 curated sounds across 3 visual categories:
     - 🐾 **Animals**: Cat (`cat.wav`), Dog (`dog.wav`), Bird (`bird.wav`), Frog (`frog.wav`), Cow (`cow.wav`), Duck (`duck.wav`).
     - 🎵 **Instruments**: Drum (`drum.wav`), Piano (`piano.wav`), Trumpet (`trumpet.wav`), Bell (`bell.wav`), Xylophone (`xylophone.wav`).
     - ✨ **Fun FX**: Boing (`boing.wav`), Splash (`splash.wav`), Magic (`magic.wav`), Car Horn (`carhorn.wav`), Cheer (`cheer.wav`).
   - Replaced synthetic sine oscillator audio with authentic CC0/Public Domain natural field recordings (warm cat meow, dog bark, woodland chirp, pasture moo, pond frog croak, duck quack) normalized to standard 44.1 kHz 16-bit mono PCM WAV.
-- **Sound Picker Modal UI (`SoundPicker.ts`)**:
+- **Sound Picker Modal UI (`src/app/src/editor/ui/SoundPicker.ts`)**:
   - Full-screen tactile modal dialog with 3 category tabs, instant tap-to-listen audio preview cards, and OK/Cancel buttons.
-  - Dedicated `+` ("add sound") button slot in the lime-green Sound block palette tray.
+  - Added dedicated `+` ("add sound") button slot in the lime-green Sound block palette tray (`Palette.ts`).
   - Sound blocks in palette and script stacks dynamically render illustrated SVG icons (cat, drum, bell, etc.) matching the selected sound.
   - Fully integrated with Undo/Redo stack and long-press shake-to-delete interaction.
   - 100% backward and cross-platform compatible via native `playsnd` block opcode without schema migrations.
-- **Cross-Platform Audio Engine Parity**:
+- **Cross-Platform Audio Engine Parity (`src/browserClient.js`, `src/electronClient.js`, `AndroidBridge.kt`)**:
   - Fixed Web/PWA Web Audio API timing: wired `source.onended` to `PlatformBridge.soundDone(name)` and added missing-sound timeout fallback so script threads advance immediately to subsequent blocks upon sound completion.
   - Normalized URL path resolution in browser client to handle `HTML5/` legacy prefix without 404s.
   - Added `activeSources` map in browser client to ensure clean cancellation on `io_stopsound`.
+- **Unit & Integration Tests (`tests/unit/sound-lib.test.js`)**:
+  - 10 unit and parity tests verifying sound metadata, modal lifecycle, and identical asset presence across Desktop, Android, and Web targets.
+- **Smoke Test Robustness (`scripts/smoke-web.js`)**:
+  - Allocated dynamic free port for Chrome DevTools Protocol to prevent port conflicts with running browsers.
 
 ## [v2.8.0] - 2026-09-17
 
