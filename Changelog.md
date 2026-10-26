@@ -3,7 +3,9 @@
 All notable changes to **ScratchJr Reborn**. The repo is developed on
 `master`; releases are tagged `vX.Y.Z` and built by CI.
 
-## [Unreleased]
+## [v2.15.0] - 2026-10-26
+
+**Minor Release: Kid-Friendly Tactile Sketchboard & Sticker-Book UI/UX Overhaul, Multi-Resolution Responsive Scaling, and Adaptive Palette & Storyboard Layout.**
 
 ### UI & UX
 - **Kid-Friendly Tactile Sketchboard & Sticker-Book UI/UX Overhaul**:
