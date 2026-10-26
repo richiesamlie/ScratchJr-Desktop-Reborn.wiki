@@ -140,7 +140,7 @@ encode/decode, runtime primitives (`Prims.Home`/`SetSpeed`/`Show`/`Hide`), and
 
 ### Requirements
 - **JDK**: Java 17 or Java 21 (ensure `JAVA_HOME` is set).
-- **Android SDK**: `cmdline-tools`, `platform;android-36`, `build-tools;36.0.0`.
+- **Android SDK**: `cmdline-tools`, `platform;android-37`, `build-tools;36.0.0`.
 - An Android physical device (Developer Mode + USB Debugging) or AVD emulator.
 
 ### Build Steps
