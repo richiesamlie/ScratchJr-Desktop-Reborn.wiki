@@ -34,12 +34,15 @@ rowid or the changed-row count, exactly like the legacy contract.
 
 | Channel | Payload | Purpose |
 |---------|---------|---------|
-| `app-close` | none | Close handshake start; renderer saves then replies via `app-closed-acked` |
-| `databaseRestored` | none | DB restored from backup/`.restore`; lobby reloads |
-| `keyboard-shortcut` | `'save' \| 'undo' \| 'redo' \| 'new' \| 'import'` | Global shortcut relay |
-| `import-project-request` | none | Menu or `CmdOrCtrl+O` asked to import a project; renderer opens file dialog / imports project |
-| `export-stage-request` | none | Menu asked for a stage PNG; renderer composes 960×720 and calls `save-stage-png` |
-| `export-project-request` | none | Menu asked for a `.sjr` export; renderer zips the open project and calls `save-sjr-file` |
+| `app-close` / `scratchjr:app-close` | none | Close handshake start; renderer saves then replies via `app-closed-acked` |
+| `databaseRestored` / `scratchjr:database-restored` | none | DB restored from backup/`.restore`; lobby reloads |
+| `scratchjr:restore-failed` | none | Tauri backup restore failed; logs error in renderer console |
+| `keyboard-shortcut` | `'save' \| 'undo' \| 'redo' \| 'new' \| 'import'` | Global shortcut relay (Electron) |
+| `import-project-request` / `scratchjr:import-project` | none | Menu or `CmdOrCtrl+O` asked to import a project; renderer opens file dialog / imports project |
+| `export-stage-request` / `scratchjr:export-stage` | none | Menu asked for a stage PNG; renderer composes 960×720 and calls `save-stage-png` |
+| `export-project-request` / `scratchjr:export-project` | none | Menu asked for a `.sjr` export; renderer zips the open project and calls `save-sjr-file` |
+
+> Note: Tauri v2 emits typed `scratchjr:*` window events (`Emitter::emit` in `src-tauri/src/lib.rs`, subscribed via `window.__TAURI__.event.listen` in `src/tauriClient.js`), matching Electron's `webContents.send` push events without `eval()`.
 
 ## Renderer → Main (fire-and-forget send)
 

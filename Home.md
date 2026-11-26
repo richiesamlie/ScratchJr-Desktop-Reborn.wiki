@@ -1,6 +1,6 @@
 # ScratchJr Reborn Wiki
 
-Documentation for **ScratchJr Reborn** (v2.15.1) — a modernized
+Documentation for **ScratchJr Reborn** (v2.16.0) — a modernized
 universal multi-target port of ScratchJr for **Web & PWA (in-browser)**, **Desktop (Tauri v2 & Electron 45)**, and **Native Android**, built on Rust, Electron,
 a native Kotlin shell, and WebAssembly SQLite with a fully typed, sandboxed architecture.
 
