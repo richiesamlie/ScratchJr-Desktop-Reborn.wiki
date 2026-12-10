@@ -16,13 +16,13 @@ Three architectural seams keep the engine decoupled, host-agnostic, and testable
 ScratchJr (static orchestrator: story state, autosave, focus, statics;
            engine reaches it only via EnginePorts state accessors)
   ├── Stage          — pages[], current page, sprite/page operations, SD/HD resolution
-  │     └── Page     — sprites list, backgrounds, current sprite, encode/decode
-  │           └── Sprite — DOM div + image/svg asset, sounds, scripts, color/fade filters
+  │     └── Page     — sprites list, backgrounds, trail canvas, current sprite, encode/decode
+  │           └── Sprite — DOM div + image/svg asset, sounds, scripts, color/fade/trail state
   │                 └── Scripts — block containers, strip decode (recreateStrip)
   │                       └── Block / BlockArg — visual blocks, .next/.prev/.inside chains
   ├── Runtime        — thread scheduler (setInterval-driven state machine)
   │     └── Thread   — per-running-script execution state (thisblock, waitTimer, stack…)
-  │           └── Prims — the primitives (Home, Say, Emote, Move, FlipX, RandomPos, Color, Fade…)
+  │           └── Prims — the primitives (Home, Say, Emote, Crayon, Move, FlipX, RandomPos, Color, Fade…)
   ├── Thumbs         — sprite strip + storyboard page strip UI, thumbnails, drag math
   ├── Palette / ScriptsPane / UI — block palette (comfortRatio spacing), script editing, chrome
   ├── SoundPicker / SoundLib — curated 16-sound modal picker & custom audio import
