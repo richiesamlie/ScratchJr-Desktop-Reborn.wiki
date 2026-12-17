@@ -51,3 +51,4 @@ Key invariants:
 - **[Live Web App](https://richiesamlie.github.io/ScratchJr-Desktop-Reborn/play/)**
 - **[Latest Releases](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn/releases)**
 - **[Source Code Repository](https://github.com/richiesamlie/ScratchJr-Desktop-Reborn)**
+- **[Sponsor on GitHub](https://github.com/sponsors/richiesamlie)**
